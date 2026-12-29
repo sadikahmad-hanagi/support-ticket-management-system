@@ -1,15 +1,109 @@
 {% extends "tickets/base.html" %}
 
-{% block title %}Create Ticket{% endblock %}
+{% block title %}Create Ticket | Support Desk{% endblock %}
 
 {% block content %}
-<h1> Create your Ticket</h1>
 
-<form method='post'>
-    {% csrf_token %}
-    {{ form.as_p}}
+<div class="mx-auto max-w-3xl">
 
-    <button type="submit">Submit Ticket</button>
-</form>
+    <a href="{% url 'tickets' %}"
+       class="mb-6 inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-blue-700">
+        <span aria-hidden="true">←</span> Back to My Tickets
+    </a>
+
+    <div class="mb-8">
+        <p class="mb-2 text-sm font-semibold uppercase tracking-wider text-blue-700">
+            Customer support
+        </p>
+        <h1 class="text-3xl font-bold tracking-tight text-slate-900">Create a ticket</h1>
+        <p class="mt-2 text-slate-600">
+            Describe the issue you're experiencing. Your support team can respond through the ticket conversation.
+        </p>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+
+        <form method="post"
+              class="space-y-5
+                     [&_p]:mb-0
+                     [&_label]:mb-2
+                     [&_label]:block
+                     [&_label]:text-sm
+                     [&_label]:font-semibold
+                     [&_label]:text-slate-700
+                     [&_input]:mt-1
+                     [&_input]:w-full
+                     [&_input]:rounded-lg
+                     [&_input]:border
+                     [&_input]:border-slate-300
+                     [&_input]:bg-white
+                     [&_input]:px-3
+                     [&_input]:py-2.5
+                     [&_input]:text-sm
+                     [&_input]:text-slate-900
+                     [&_input]:outline-none
+                     [&_input]:focus:border-blue-500
+                     [&_input]:focus:ring-2
+                     [&_input]:focus:ring-blue-100
+                     [&_textarea]:mt-1
+                     [&_textarea]:w-full
+                     [&_textarea]:rounded-lg
+                     [&_textarea]:border
+                     [&_textarea]:border-slate-300
+                     [&_textarea]:bg-white
+                     [&_textarea]:px-3
+                     [&_textarea]:py-2.5
+                     [&_textarea]:text-sm
+                     [&_textarea]:text-slate-900
+                     [&_textarea]:outline-none
+                     [&_textarea]:focus:border-blue-500
+                     [&_textarea]:focus:ring-2
+                     [&_textarea]:focus:ring-blue-100
+                     [&_select]:mt-1
+                     [&_select]:w-full
+                     [&_select]:rounded-lg
+                     [&_select]:border
+                     [&_select]:border-slate-300
+                     [&_select]:bg-white
+                     [&_select]:px-3
+                     [&_select]:py-2.5
+                     [&_select]:text-sm
+                     [&_select]:text-slate-900
+                     [&_select]:outline-none
+                     [&_select]:focus:border-blue-500
+                     [&_select]:focus:ring-2
+                     [&_select]:focus:ring-blue-100
+                     [&_ul.errorlist]:mt-1
+                     [&_ul.errorlist]:list-none
+                     [&_ul.errorlist]:p-0
+                     [&_ul.errorlist]:text-sm
+                     [&_ul.errorlist]:text-red-600">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {{ form.as_p }}
+
+            <div class="border-t border-slate-100 pt-5">
+                <button type="submit"
+                        class="inline-flex w-full items-center justify-center rounded-lg bg-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 sm:w-auto">
+                    Submit ticket
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+    <p class="mt-4 text-center text-xs text-slate-500">
+        Please don't include passwords or other sensitive account information in your ticket.
+    </p>
+
+</div>
 
 {% endblock %}

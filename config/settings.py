@@ -39,6 +39,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'tickets',
     'accounts',
+    'tailwind',
+    'theme',
 ]
 
 MIDDLEWARE = [
@@ -132,3 +134,5 @@ AUTH_USER_MODEL = "accounts.User"
 
 LOGIN_REDIRECT_URL = "tickets"
 LOGOUT_REDIRECT_URL = "login"
+
+TAILWIND_APP_NAME = "theme"

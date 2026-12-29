@@ -1,40 +1,112 @@
 {% extends "tickets/base.html" %}
 
-{% block title %} All Tickets {% endblock %}
+{% block title %}My Tickets | Support Desk{% endblock %}
 
 {% block content %}
-<h1>My Tickets</h1>
 
-<p><a href="{% url 'ticket_create'%}">Create a Ticket</a></p>
+<div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div>
+        <p class="mb-2 text-sm font-semibold uppercase tracking-wider text-blue-700">
+            Customer portal
+        </p>
+        <h1 class="text-3xl font-bold tracking-tight text-slate-900">My Tickets</h1>
+        <p class="mt-2 text-slate-600">
+            Track your support requests and follow their progress.
+        </p>
+    </div>
 
-{% if tickets %}
-<table>
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Title</th>
-            <th>Category</th>
-            <th>Priority</th>
-            <th>Status</th>
-            <th>Created</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for ticket in tickets  %}
-        <tr>
-            <td>{{ticket.pk}}</td>
-            <td><a href="{% url "ticket_detail" ticket_id=ticket.pk %}">{{ticket.title}}</a></td>
-            <td>{{ticket.get_category_display}}</td>
-            <td>{{ticket.get_priority_display}}</td>
-            <td>{{ticket.get_status_display}}</td>
-            <td>{{ticket.created_at|date:"d M Y, H:i"}}</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-{% else %}
-    <p>You haven't created any tickets yet.</p>
-    <p><a href="{% url 'ticket_create' %}">Create your first ticket</a></p>
-{% endif %}
+    <a href="{% url 'ticket_create' %}"
+       class="inline-flex items-center justify-center rounded-lg bg-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+        + Create a ticket
+    </a>
+</div>
+
+<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+    <div class="border-b border-slate-200 px-5 py-4 sm:px-6">
+        <h2 class="font-semibold text-slate-900">Your support requests</h2>
+        <p class="mt-1 text-sm text-slate-500">Select a ticket to view its details and conversation.</p>
+    </div>
+
+    {% if tickets %}
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[700px] text-left text-sm">
+                <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                    <tr>
+                        <th class="px-5 py-4 font-semibold">Ticket</th>
+                        <th class="px-5 py-4 font-semibold">Category</th>
+                        <th class="px-5 py-4 font-semibold">Priority</th>
+                        <th class="px-5 py-4 font-semibold">Status</th>
+                        <th class="px-5 py-4 font-semibold">Created</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-slate-100">
+                    {% for ticket in tickets %}
+                        <tr class="transition hover:bg-slate-50">
+                            <td class="px-5 py-4">
+                                <a href="{% url 'ticket_detail' ticket_id=ticket.pk %}"
+                                   class="font-semibold text-blue-700 hover:text-blue-900 hover:underline">
+                                    #{{ ticket.pk }} · {{ ticket.title }}
+                                </a>
+                            </td>
+
+                            <td class="px-5 py-4 text-slate-600">
+                                {{ ticket.get_category_display }}
+                            </td>
+
+                            <td class="px-5 py-4">
+                                <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold
+                                    {% if ticket.priority == 'URGENT' %}
+                                        bg-red-100 text-red-800
+                                    {% elif ticket.priority == 'HIGH' %}
+                                        bg-orange-100 text-orange-800
+                                    {% elif ticket.priority == 'MEDIUM' %}
+                                        bg-amber-100 text-amber-800
+                                    {% else %}
+                                        bg-slate-100 text-slate-700
+                                    {% endif %}">
+                                    {{ ticket.get_priority_display }}
+                                </span>
+                            </td>
+
+                            <td class="px-5 py-4">
+                                <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold
+                                    {% if ticket.status == 'RESOLVED' or ticket.status == 'CLOSED' %}
+                                        bg-emerald-100 text-emerald-800
+                                    {% elif ticket.status == 'IN_PROGRESS' %}
+                                        bg-blue-100 text-blue-800
+                                    {% else %}
+                                        bg-amber-100 text-amber-800
+                                    {% endif %}">
+                                    {{ ticket.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td class="whitespace-nowrap px-5 py-4 text-slate-500">
+                                {{ ticket.created_at|date:"d M Y, H:i" }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="px-6 py-16 text-center">
+            <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-2xl">
+                <span aria-hidden="true">✉</span>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-900">No tickets yet</h3>
+            <p class="mx-auto mt-2 max-w-md text-sm text-slate-600">
+                You haven't created any tickets yet.
+            </p>
+            <a href="{% url 'ticket_create' %}"
+               class="mt-6 inline-flex rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800">
+                Create your first ticket
+            </a>
+        </div>
+    {% endif %}
+
+</div>
 
 {% endblock %}

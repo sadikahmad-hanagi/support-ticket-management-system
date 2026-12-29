@@ -1,86 +1,182 @@
-{% extends "tickets/base.html" %} {% block content %}
-<h1>Agent Ticket Queue</h1>
+{% extends "tickets/base.html" %}
 
-<form method="get">
-  <label for="status">Filter by status:</label>
-  <select name="status" id="status">
-    <option value="" {% if not selected_status %}selected{% endif %}>
-      All tickets
-    </option>
+{% block title %}Agent Queue | Support Desk{% endblock %}
 
-    {% for value, label in statuses %}
-    <option
-      value="{{ value }}"
-      {%
-      if
-      selected_status=""
-      ="value"
-      %}selected{%
-      endif
-      %}
-    >
-      {{ label }}
-    </option>
-    {% endfor %}
-  </select>
+{% block content %}
 
-  <button type="submit">Filter</button>
-</form>
+<div class="mb-8">
+    <p class="mb-2 text-sm font-semibold uppercase tracking-wider text-blue-700">
+        Support workspace
+    </p>
+    <h1 class="text-3xl font-bold tracking-tight text-slate-900">Agent Ticket Queue</h1>
+    <p class="mt-2 text-slate-600">
+        Review incoming requests, manage assignments, and help resolve tickets.
+    </p>
+</div>
 
-{% if tickets %}
-<table>
-  <thead>
-    <tr>
-      <th>ID</th>
-      <th>Title</th>
-      <th>Category</th>
-      <th>Priority</th>
-      <th>Status</th>
-      <th>Creator</th>
-      <th>Assignee</th>
-      <th>Created</th>
-      <th>Assignment</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for ticket in tickets %}
-    <tr>
-      <td>{{ ticket.id }}</td>
-      <td>
-        <a href="{% url 'ticket_detail' ticket_id=ticket.id %}">
-          {{ ticket.title }}
-        </a>
-      </td>
-      <td>{{ ticket.get_category_display }}</td>
-      <td>{{ ticket.get_priority_display }}</td>
-      <td>{{ ticket.get_status_display }}</td>
-      <td>{{ ticket.created_by.username }}</td>
-      <td>
-        {% if ticket.assigned_to %} {{ ticket.assigned_to.username }} {% else %}
-        Unassigned {% endif %}
-      </td>
-      <td>{{ ticket.created_at }}</td>
-      <td>
-        <form method="post" action="{% url 'ticket_assign' ticket.id %}">
-          {% csrf_token %}
+<div class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+    <form method="get" class="flex flex-col items-start gap-3 sm:flex-row sm:items-end">
+        <div class="w-full max-w-sm">
+            <label for="status" class="mb-2 block text-sm font-semibold text-slate-700">
+                Filter by status
+            </label>
 
-          <select name="assignee">
-            <option value="" {% if not ticket.assigned_to %}selected{% endif %}>Unassigned</option>
+            <select name="status" id="status"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                <option value="" {% if not selected_status %}selected{% endif %}>
+                    All tickets
+                </option>
 
-            {% for agent in assignment_form.fields.assignee.queryset %}
-            <option value="{{ agent.pk }}" {% if ticket.assigned_to_id == agent.pk %}selected{% endif%}>
-              {{ agent.username }}
-            </option>
-            {% endfor %}
-          </select>
+                {% for value, label in statuses %}
+                    <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
 
-          <button type="submit">Save assignment</button>
-        </form>
-      </td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
-{% else %}
-<p>No tickets found.</p>
-{% endif %} {% endblock %}
+        <button type="submit"
+                class="w-full rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 sm:w-auto">
+            Apply filter
+        </button>
+
+        {% if selected_status %}
+            <a href="{% url 'agent_queue' %}"
+               class="py-2.5 text-sm font-medium text-slate-600 hover:text-blue-700">
+                Clear filter
+            </a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+    <div class="border-b border-slate-200 px-5 py-4 sm:px-6">
+        <h2 class="font-semibold text-slate-900">Tickets</h2>
+        <p class="mt-1 text-sm text-slate-500">
+            Assign a ticket to an agent or open it to view the conversation.
+        </p>
+    </div>
+
+    {% if tickets %}
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[1100px] text-left text-sm">
+                <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                    <tr>
+                        <th class="px-4 py-4 font-semibold">Ticket</th>
+                        <th class="px-4 py-4 font-semibold">Category</th>
+                        <th class="px-4 py-4 font-semibold">Priority</th>
+                        <th class="px-4 py-4 font-semibold">Status</th>
+                        <th class="px-4 py-4 font-semibold">Created by</th>
+                        <th class="px-4 py-4 font-semibold">Assignee</th>
+                        <th class="px-4 py-4 font-semibold">Created</th>
+                        <th class="px-4 py-4 font-semibold">Assignment</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-slate-100">
+                    {% for ticket in tickets %}
+                        <tr class="align-top transition hover:bg-slate-50">
+
+                            <td class="max-w-56 px-4 py-4">
+                                <a href="{% url 'ticket_detail' ticket_id=ticket.id %}"
+                                   class="font-semibold text-blue-700 hover:text-blue-900 hover:underline">
+                                    #{{ ticket.id }} · {{ ticket.title }}
+                                </a>
+                            </td>
+
+                            <td class="px-4 py-4 text-slate-600">
+                                {{ ticket.get_category_display }}
+                            </td>
+
+                            <td class="px-4 py-4">
+                                <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold
+                                    {% if ticket.priority == 'URGENT' %}
+                                        bg-red-100 text-red-800
+                                    {% elif ticket.priority == 'HIGH' %}
+                                        bg-orange-100 text-orange-800
+                                    {% elif ticket.priority == 'MEDIUM' %}
+                                        bg-amber-100 text-amber-800
+                                    {% else %}
+                                        bg-slate-100 text-slate-700
+                                    {% endif %}">
+                                    {{ ticket.get_priority_display }}
+                                </span>
+                            </td>
+
+                            <td class="px-4 py-4">
+                                <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold
+                                    {% if ticket.status == 'RESOLVED' or ticket.status == 'CLOSED' %}
+                                        bg-emerald-100 text-emerald-800
+                                    {% elif ticket.status == 'IN_PROGRESS' %}
+                                        bg-blue-100 text-blue-800
+                                    {% else %}
+                                        bg-amber-100 text-amber-800
+                                    {% endif %}">
+                                    {{ ticket.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td class="px-4 py-4 text-slate-600">
+                                {{ ticket.created_by.username }}
+                            </td>
+
+                            <td class="px-4 py-4 text-slate-600">
+                                {% if ticket.assigned_to %}
+                                    {{ ticket.assigned_to.username }}
+                                {% else %}
+                                    <span class="text-slate-400">Unassigned</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="whitespace-nowrap px-4 py-4 text-slate-500">
+                                {{ ticket.created_at|date:"d M Y, H:i" }}
+                            </td>
+
+                            <td class="min-w-64 px-4 py-4">
+                                <form method="post"
+                                      action="{% url 'ticket_assign' ticket.id %}"
+                                      class="flex items-center gap-2">
+                                    {% csrf_token %}
+
+                                    <label for="assignee-{{ ticket.id }}" class="sr-only">
+                                        Assign ticket #{{ ticket.id }}
+                                    </label>
+
+                                    <select name="assignee" id="assignee-{{ ticket.id }}"
+                                            class="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+                                        <option value="" {% if not ticket.assigned_to %}selected{% endif %}>
+                                            Unassigned
+                                        </option>
+
+                                        {% for agent in assignment_form.fields.assignee.queryset %}
+                                            <option value="{{ agent.pk }}" {% if ticket.assigned_to_id == agent.pk %}selected{% endif %}>
+                                                {{ agent.username }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+
+                                    <button type="submit"
+                                            class="shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1">
+                                        Save
+                                    </button>
+                                </form>
+                            </td>
+
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="px-6 py-16 text-center">
+            <h3 class="text-lg font-semibold text-slate-900">No tickets found</h3>
+            <p class="mt-2 text-sm text-slate-500">
+                Try another status filter or check back when new tickets arrive.
+            </p>
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}
