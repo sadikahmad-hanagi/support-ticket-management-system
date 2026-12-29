@@ -53,15 +53,13 @@ def detail(request, ticket_id):
         "message_form": TicketMessageForm(),
     }
 
-    context["status_form"] = TicketStatusForm(
-        initial={"status": ticket.status},
-        current_status=ticket.status,
-    )
-
     if request.user.role == "AGENT":
-        context["status_form"] = TicketStatusForm(initial={"status": ticket.status})
+        context["status_form"] = TicketStatusForm(
+            initial={"status": ticket.status},
+            current_status=ticket.status,
+        )
 
-    return render(request, 'tickets/ticket_detail.html', context)
+    return render(request, "tickets/ticket_detail.html", context)
 
 
 @agent_required
@@ -120,7 +118,7 @@ def update_ticket_status(request, ticket_id):
     )
     if form.is_valid():
         ticket.status = form.cleaned_data["status"]
-        ticket.save(update_fields=["status"])
+        ticket.save(update_fields=["status", "updated_at"])
         messages.success(request, "Ticket status updated successfully!")
 
     else:
